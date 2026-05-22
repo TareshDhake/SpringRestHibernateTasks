@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Spring REST Task Manager</title>
+</head>
+<body>
+<h2>My Tasks</h2>
+
+<input type="text" id="taskInput" placeholder="New Task...">
+<button onclick="addTask()">Add Task</button>
+
+<ul id="taskList"></ul>
+
+<script>
+    // Fetch tasks from our Spring REST API when the page loads
+    window.onload = function() {
+        fetchTasks();
+    };
+
+    function fetchTasks() {
+        fetch('/api/tasks')
+            .then(response => response.json())
+            .then(tasks => {
+                const list = document.getElementById('taskList');
+                list.innerHTML = ''; // Clear current list
+                tasks.forEach(task => {
+                    list.innerHTML += `<li>${task.title} <button onclick="deleteTask(${task.id})">Delete</button></li>`;
+                });
+            });
+    }
+
+    function addTask() {
+        const title = document.getElementById('taskInput').value;
+        fetch('/api/tasks', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title: title, completed: false })
+        }).then(() => {
+            document.getElementById('taskInput').value = '';
+            fetchTasks(); // Refresh list
+        });
+    }
+
+    function deleteTask(id) {
+        fetch('/api/tasks/' + id, { method: 'DELETE' })
+            .then(() => fetchTasks()); // Refresh list
+    }
+</script>
+</body>
+</html>
